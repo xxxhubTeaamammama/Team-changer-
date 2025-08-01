@@ -1,0 +1,85 @@
+-- FE TEAM CHANGER ☮️ GUI (Sürüklenebilir, animasyonlu, sonsuz kaydırmalı, remote çalıştırmalı ve kopyalamalı)
+
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+
+-- GUI Oluşturma
+local gui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+gui.Name = "FETEAMCHANGER_GUI"
+gui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 460, 0, 320)
+frame.Position = UDim2.new(0.5, -230, 0.5, -160)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+frame.BorderSizePixel = 0
+frame.Name = "MainFrame"
+frame.Active = true
+frame.Draggable = true
+
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 16)
+Instance.new("UIStroke", frame).Color = Color3.fromRGB(255, 255, 0)
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundTransparency = 1
+title.Text = "FE TEAM CHANGER ☮️"
+title.TextColor3 = Color3.fromRGB(255, 255, 0)
+title.Font = Enum.Font.FredokaOne
+title.TextScaled = true
+
+local scrollingFrame = Instance.new("ScrollingFrame", frame)
+scrollingFrame.Size = UDim2.new(1, -20, 1, -60)
+scrollingFrame.Position = UDim2.new(0, 10, 0, 50)
+scrollingFrame.CanvasSize = UDim2.new(0, 0, 1000, 0)
+scrollingFrame.ScrollBarThickness = 6
+scrollingFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+scrollingFrame.BorderSizePixel = 0
+
+Instance.new("UIListLayout", scrollingFrame).Padding = UDim.new(0, 4)
+
+-- Tüm remoteleri listele
+local function getAllRemotes()
+	for _, obj in ipairs(game:GetDescendants()) do
+		if obj:IsA("RemoteEvent") or obj:IsA("RemoteFunction") then
+			local btn = Instance.new("TextButton", scrollingFrame)
+			btn.Size = UDim2.new(1, -10, 0, 30)
+			btn.Text = obj:GetFullName()
+			btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+			btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+			btn.Font = Enum.Font.Gotham
+			btn.TextScaled = true
+			btn.AutoButtonColor = true
+
+			Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+			Instance.new("UIStroke", btn).Color = Color3.fromRGB(255, 255, 0)
+
+			btn.MouseEnter:Connect(function()
+				TweenService:Create(btn, TweenInfo.new(0.25), {BackgroundColor3 = Color3.fromRGB(60, 60, 60)}):Play()
+			end)
+			btn.MouseLeave:Connect(function()
+				TweenService:Create(btn, TweenInfo.new(0.25), {BackgroundColor3 = Color3.fromRGB(40, 40, 40)}):Play()
+			end)
+
+			btn.MouseButton1Click:Connect(function()
+				-- Remote FireServer denemesi
+				pcall(function()
+					if obj:IsA("RemoteEvent") then
+						obj:FireServer("FE TEAM CHANGER ☮️")
+					elseif obj:IsA("RemoteFunction") then
+						obj:InvokeServer("FE TEAM CHANGER ☮️")
+					end
+				end)
+
+				-- Kopyalama panoya
+				setclipboard("game." .. obj:GetFullName() .. (obj:IsA("RemoteEvent") and ":FireServer(...)" or ":InvokeServer(...)"))
+				btn.Text = "[✓] " .. obj:GetFullName()
+			end)
+		end
+	end
+end
+
+getAllRemotes()
